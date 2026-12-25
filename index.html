@@ -33,13 +33,34 @@
 @media(max-width:600px){#sheet.diamond td:has(span) input,#sheet.diamond input{padding:0;font-size:3cqw}}
 .overlay{position:fixed;inset:0;z-index:50;background:#06191ad9;display:flex;align-items:center;justify-content:center;padding:16px}
 .overlay[hidden]{display:none}
-.guideBox{background:#fff;color:#173a39;border-radius:20px;max-width:580px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:24px 26px;box-shadow:0 20px 60px #0008}
+.guideBox{background:#fff;color:#173a39;border-radius:20px;max-width:440px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:20px 22px;box-shadow:0 20px 60px #0008}
 .guideBox h2{font-size:21px;margin-bottom:4px}
-.guideBox ol{margin:14px 0;padding-left:20px}.guideBox li{margin:0 0 11px}.guideBox b{color:#10645b}
-.guideBox .letters{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:7px}
-.guideBox .letters span{background:#e7f4ed;border-radius:8px;padding:4px 6px;font-size:13px;text-align:center;color:#173a39}
-.guideBox .warn{background:#fff4d9;color:#503a13;border-radius:12px;padding:10px 12px;font-size:13px}
-@media(max-width:600px){.guideBox{padding:18px 16px}.guideBox .letters{grid-template-columns:repeat(2,1fr)}}
+.guideBox h2{font-size:20px;margin:0 0 4px}
+.guideTop{display:flex;justify-content:space-between;align-items:center;color:#647a77;font-size:13px;font-weight:bold}
+.guideText{color:#47605d;min-height:3em}
+.stage{position:relative;height:172px;margin:10px 0 14px;background:radial-gradient(ellipse,#205950,#0d3435 75%);border-radius:16px;overflow:hidden}
+.mini{position:absolute;left:50%;top:28px;width:260px;height:106px;margin-left:-130px}
+.mc{position:absolute;width:52px;height:18px;border-radius:5px;background:#ffffff14;border:1px solid #ffffff33;color:#f4f7ed;font:700 11px/16px sans-serif;text-align:center;transition:background .25s,box-shadow .25s,outline-color .25s}
+.mc.on{background:#c2e3d7;color:#123f3a}
+.mc.rec{background:#ffce70;color:#382b14;box-shadow:0 0 0 3px #ffcb6766}
+.mc.hl{background:#69c8b2;color:#06302a}
+.mc.foc{outline:2px solid #fff;outline-offset:1px}
+.stag{position:absolute;left:10px;top:8px;background:#ffffff24;color:#f4f7ed;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:bold;max-width:calc(50% - 44px)}
+.stag:empty{display:none}
+.scount{position:absolute;right:10px;top:8px;font-size:12px;color:#d5eae3}
+.scount b{color:#ffce70;font-size:15px}.scount.bad b{color:#ff9a8a}
+.dot{position:absolute;left:85%;top:85%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;box-sizing:border-box;background:#ffffff59;border:2px solid #fff;opacity:0;transition:left .7s ease,top .7s ease,transform .15s,opacity .3s;z-index:3;pointer-events:none}
+.dot.show{opacity:1}.dot.tap{transform:scale(.65)}
+.kcap{position:absolute;left:50%;bottom:8px;min-width:34px;height:30px;padding:0 10px;border-radius:7px;background:#fff;color:#173a39;font:700 15px/28px sans-serif;text-align:center;box-shadow:0 3px 0 #9fb3ad;opacity:0;transform:translateX(-50%);transition:opacity .15s,transform .15s}
+.kcap.show{opacity:1;transform:translate(-50%,2px)}
+.sbtns{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:10px}
+.sb{background:#ffffff1f;color:#f4f7ed;border:1px solid #ffffff44;border-radius:8px;padding:3px 14px;font-size:12px;font-weight:bold;transition:background .15s,transform .15s}
+.sb.press{background:#10645b;transform:scale(.92)}
+.dots{display:flex;justify-content:center;gap:6px;margin:0 0 14px}
+.dots i{width:8px;height:8px;border-radius:4px;background:#cedbd7;transition:width .2s,background .2s}.dots i.on{width:22px;background:#10645b}
+.guideNav{display:flex;gap:8px}.guideNav button{flex:1}
+@media(prefers-reduced-motion:reduce){.stage *{transition:none!important}}
+@media(max-width:600px){.guideBox{padding:16px}}
 </style>
 <header><strong><span class=logo>✦</span>비경의 진법 파훼</strong><div class=row><button id=demo>예시 배치</button><button id=help class=primary>사용법</button></div></header>
 <main class=grid><div><section class=sea><div class=row><div><small>로스트아크　/　8 × 8</small><h1>비경의 진법</h1></div><div class=row><button id=undo>↶ 취소</button><button id=clear>초기화</button></div></div>
@@ -52,18 +73,11 @@
 <div class=card><div class=row><h2>추천 순위</h2><small>후보 감소량 기준</small></div><div id=list></div><details><summary>시도 기록</summary><div id=log></div></details></div>
 </div></main><footer><details><summary>계산 기준과 한계</summary>제공된 공략을 반시계로 90도 돌린 뒤 4행 × 2열 구역을 유지하는 행·열 순열과 A~H 치환을 적용합니다. 모든 변형에 같은 가중치를 두고 성공·실패 후 남을 후보의 기댓값이 가장 작은 칸과 종류를 추천합니다. 두 후보가 남으면 한 번에 구분할 수 있습니다. 실제 게임의 시드 분포는 공개되지 않아 표시된 비율은 이 모델 내 비율입니다. 후보가 0이면 입력과 규칙을 확인하세요.</details>입력한 내용은 이 브라우저에서만 처리·저장되며 서버로 전송되지 않습니다.</footer>
 <div id=guide class=overlay role=dialog aria-modal=true aria-labelledby=guideTitle><div class=guideBox>
-<h2 id=guideTitle>비경의 진법 파훼 · 사용법</h2>
-<p class=muted>확인한 석상을 입력하면 남은 배치 후보를 계산하고, 다음에 시도할 칸을 추천합니다.</p>
-<ol>
-<li><b>칸 위치</b> 12시 꼭짓점이 1행 1열입니다. 행은 ↙, 열은 ↘ 방향으로 늘어납니다. 위쪽 탭으로 다이아몬드 화면과 8×8 표 화면을 바꿀 수 있어요.</li>
-<li><b>석상 입력</b> 칸을 누르고 키보드 <b>A~H</b>를 누르면 입력되고 오른쪽 아래(↘) 칸으로 넘어갑니다. 방향키로 이동하고 <b>Delete · Backspace</b>로 지웁니다. 석상 입력 팔레트에서 고른 뒤 칸을 눌러도 됩니다.
-<div class=letters><span>A 기본</span><span>B 머리띠</span><span>C 턱수염</span><span>D 이빨</span><span>E 귀걸이</span><span>F 귀+띠</span><span>G 귀+수염</span><span>H 귀+이빨</span></div></li>
-<li><b>시도하기</b> 노란 칸이 추천 위치입니다. 게임에서 그 칸에 추천 석상을 놓아 보고 <b>성공</b> 또는 <b>실패</b> 버튼을 누르세요. 성공하면 그 칸이 확정되고, 실패하면 "그 칸은 그 석상이 아니다"로 기록됩니다.</li>
-<li><b>색깔</b> 밝은 칸은 입력한 석상, 초록 칸은 남은 후보가 모두 같은 값(확정), 노란 칸은 추천 위치입니다.</li>
-<li><b>되돌리기</b> 실수하면 <b>취소</b>, 처음부터 하려면 <b>초기화</b>, 연습은 <b>예시 배치</b>를 누르세요. 입력한 내용은 이 브라우저에 자동 저장됩니다.</li>
-</ol>
-<p class=warn>후보가 0개로 나오면 입력이 틀렸거나, 게임의 '실패'가 "그 석상이 아니다"와 다른 뜻일 수 있습니다. 최근 입력이나 실패 기록을 지워 보세요. 화면의 %는 이 도구의 계산 모델 안의 비율이며 실제 확률이 아닙니다.</p>
-<button id=guideStart class=primary style="width:100%;margin-top:14px">시작하기</button>
+<div class=guideTop><span id=guideStep></span><button id=guideSkip class=plain>건너뛰기</button></div>
+<div id=stage class=stage aria-hidden=true></div>
+<h2 id=guideTitle></h2><p id=guideText class=guideText></p>
+<div id=guideDots class=dots></div>
+<div class=guideNav><button id=guidePrev>이전</button><button id=guideNext class=primary>다음</button></div>
 </div></div>
 <script id=solver type="text/plain">
 const guide=["BFDHGCAE","GCEAFBDH","HDGCAEBF","AEFBDHGC","DHCGEAFB","CGAEBFHD","FBHDCGEA","EABFHDCG"];
@@ -240,12 +254,78 @@ $('erase').onclick=()=>{if(focusCell!=null)setCell(focusCell,-1);else{brush=brus
 $('demo').onclick=()=>update(sample);$('clear').onclick=()=>update([]);$('undo').onclick=()=>update(stack.pop()||events.slice(0,-1),false);
 function parseText(s){s=s.toUpperCase().replace(/\s/g,'');if(!/^[A-H.]{64}$/.test(s))throw Error('A~H와 빈칸 기호 . 으로 64칸을 입력하세요.');update([...s].flatMap((c,k)=>c==='.'?[]:[[k,letters.indexOf(c),true]]))}
 for(let event of ['dragover','drop'])document.addEventListener(event,e=>e.preventDefault());
-const guideBox=$('guide');
-function openGuide(){guideBox.hidden=false;guideBox.firstElementChild.scrollTop=0;$('guideStart').focus({preventScroll:true})}
-function closeGuide(){guideBox.hidden=true}
-$('help').onclick=openGuide;$('guideStart').onclick=closeGuide;
+const guideBox=$('guide'),stage=$('stage'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let gTimers=[],gi=0;
+const at=(ms,fn)=>gTimers.push(setTimeout(fn,ms)),stopScene=()=>{gTimers.forEach(clearTimeout);gTimers=[]};
+function play(len,fn){const go=()=>{fn();if(!still)at(len,go)};go()}
+function build(btns=[]){
+ stopScene();stage.replaceChildren();
+ const el=(c,t)=>{const d=document.createElement('div');d.className=c;if(t)d.textContent=t;return d};
+ const mini=el('mini'),cells=[];
+ for(let i=0;i<3;i++)for(let j=0;j<3;j++){const c=el('mc');c.style.left=104+(j-i)*30+'px';c.style.top=4+(i+j)*20+'px';mini.append(c);cells.push(c)}
+ const tag=el('stag'),count=el('scount'),dot=el('dot'),cap=el('kcap'),bar=el('sbtns'),sb=btns.map(t=>bar.appendChild(el('sb',t)));
+ count.innerHTML='후보 <b>48</b>';stage.append(mini,tag,count,dot,cap,bar);
+ return {sb,cell:(i,j)=>cells[i*3+j],tag:t=>{tag.textContent=t},
+  count:(n,bad)=>{count.querySelector('b').textContent=n;count.classList.toggle('bad',!!bad)},
+  put:(c,l,rec)=>{c.textContent=l||'';c.classList.toggle('on',!!l&&!rec);c.classList.toggle('rec',!!rec)},
+  mark:(c,cls,on=true)=>c.classList.toggle(cls,on),
+  reset:()=>{cells.forEach(c=>{c.className='mc';c.textContent=''});sb.forEach(b=>{b.className='sb'});dot.className='dot';dot.style.left=dot.style.top='';cap.className='kcap';tag.textContent='';count.className='scount'},
+  go:t=>{const s=stage.getBoundingClientRect(),r=t.getBoundingClientRect();dot.style.left=r.left-s.left+r.width/2+'px';dot.style.top=r.top-s.top+r.height/2+'px';dot.classList.add('show')},
+  tap:()=>{dot.classList.add('tap');at(180,()=>dot.classList.remove('tap'))},
+  key:l=>{cap.textContent=l;cap.classList.add('show');at(550,()=>cap.classList.remove('show'))},
+  press:b=>{b.classList.add('press');at(300,()=>b.classList.remove('press'))}}
+}
+function sceneLayout(){const k=build();play(5600,()=>{
+ k.reset();
+ at(300,()=>{k.mark(k.cell(0,0),'foc');k.tag('1행 1열 · 12시 꼭짓점')});
+ at(1500,()=>{k.tag('행은 ↙ 방향으로 늘어나요');for(let n=0;n<3;n++)at(n*280,()=>k.mark(k.cell(n,0),'hl'))});
+ at(3200,()=>{for(let n=0;n<3;n++)k.mark(k.cell(n,0),'hl',false);k.tag('열은 ↘ 방향으로 늘어나요');for(let n=0;n<3;n++)at(n*280,()=>k.mark(k.cell(0,n),'hl'))})
+})}
+function sceneInput(){const k=build();play(4600,()=>{
+ k.reset();
+ at(300,()=>{k.tag('칸을 누르고');k.go(k.cell(0,0))});
+ at(1100,()=>{k.tap();k.mark(k.cell(0,0),'foc')});
+ at(1600,()=>{k.tag('A~H 키를 누르면 입력');k.key('E');k.put(k.cell(0,0),'E');k.mark(k.cell(0,0),'foc',false);k.mark(k.cell(0,1),'foc')});
+ at(2600,()=>{k.tag('↘ 다음 칸으로 자동 이동');k.key('G');k.put(k.cell(0,1),'G');k.mark(k.cell(0,1),'foc',false);k.mark(k.cell(0,2),'foc')})
+})}
+function sceneTry(){const k=build(['✓ 성공','× 실패']);play(6400,()=>{
+ k.reset();k.count(48);
+ [[0,0,'E'],[0,1,'F'],[1,0,'G']].forEach(([i,j,l])=>k.put(k.cell(i,j),l));
+ k.put(k.cell(1,1),'D',true);
+ at(300,()=>k.tag('노란 칸 = 추천 위치'));
+ at(1700,()=>k.tag('게임에서 D(이빨)를 놓아 보세요'));
+ at(3000,()=>k.go(k.sb[0]));
+ at(3800,()=>{k.tap();k.press(k.sb[0]);k.put(k.cell(1,1),'D');k.count(24);k.tag('성공! 후보가 24개로 줄었어요')});
+ at(5000,()=>{k.put(k.cell(0,2),'A',true);k.tag('다음 추천 칸이 나타나요')})
+})}
+function sceneUndo(){const k=build(['↶ 취소']);play(5600,()=>{
+ k.reset();k.count(12);
+ k.put(k.cell(0,0),'E');k.put(k.cell(0,1),'G');
+ at(300,()=>k.tag('잘못 입력하면…'));
+ at(800,()=>k.go(k.cell(1,1)));
+ at(1600,()=>{k.tap();k.key('H');k.put(k.cell(1,1),'H');k.count(0,true);k.tag('후보 0개 → 어딘가 틀렸어요')});
+ at(3000,()=>k.go(k.sb[0]));
+ at(3800,()=>{k.tap();k.press(k.sb[0]);k.put(k.cell(1,1),'');k.count(12);k.tag('취소로 되돌리면 돼요')})
+})}
+const GUIDE=[
+ {t:'칸 위치',d:'12시 꼭짓점이 1행 1열이에요. 행은 ↙, 열은 ↘ 방향으로 늘어납니다.',run:sceneLayout},
+ {t:'석상 입력',d:"칸을 누르고 A~H 키를 누르세요. 글자표는 '석상 입력' 카드에 있어요.",run:sceneInput},
+ {t:'추천 칸 시도',d:'노란 칸이 추천 위치예요. 게임에서 놓아 본 뒤 성공·실패를 눌러 알려 주세요.',run:sceneTry},
+ {t:'틀렸을 때',d:'취소로 되돌리세요. 후보가 0개면 입력이나 실패 기록을 확인하세요.',run:sceneUndo}];
+function showStep(n){
+ gi=n;const s=GUIDE[n];
+ $('guideStep').textContent=(n+1)+' / '+GUIDE.length;$('guideTitle').textContent=s.t;$('guideText').textContent=s.d;
+ $('guideDots').replaceChildren(...GUIDE.map((_,x)=>{const i=document.createElement('i');if(x===n)i.className='on';return i}));
+ $('guidePrev').style.visibility=n?'visible':'hidden';$('guideNext').textContent=n===GUIDE.length-1?'시작하기':'다음';
+ s.run()
+}
+function openGuide(){guideBox.hidden=false;guideBox.firstElementChild.scrollTop=0;showStep(0);$('guideNext').focus({preventScroll:true})}
+function closeGuide(){stopScene();guideBox.hidden=true}
+$('help').onclick=openGuide;$('guideSkip').onclick=closeGuide;
+$('guidePrev').onclick=()=>showStep(gi-1);
+$('guideNext').onclick=()=>gi<GUIDE.length-1?showStep(gi+1):closeGuide();
 guideBox.onclick=e=>{if(e.target===guideBox)closeGuide()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!guideBox.hidden)closeGuide()});
+document.addEventListener('keydown',e=>{if(guideBox.hidden)return;if(e.key==='Escape')closeGuide();else if(e.key==='ArrowRight')$('guideNext').click();else if(e.key==='ArrowLeft'&&gi)$('guidePrev').click()});
 openGuide();
 update(events,false);
 </script>
