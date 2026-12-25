@@ -32,17 +32,19 @@
 #sheet td:hover{border-color:white}
 #entryInfo{position:relative;margin-top:8px;color:#d2ece2;font-size:calc(13px*var(--s))}
 @media(max-width:600px){#sheet{border-spacing:2px}#sheet input{font-size:calc(17px*var(--s))}#sheet th{font-size:calc(11px*var(--s))}.cl i{display:none}.cl b{font-size:calc(11px*var(--s))}}
-#sheet.diamond{display:block;aspect-ratio:1.08;max-width:1700px;margin:8px auto 6px;container-type:inline-size}
+#sheet.diamond{display:block;aspect-ratio:1.1;max-width:1700px;margin:8px auto 6px;container-type:inline-size;
+ /* square cells: side --cs, horizontal pitch --dx, vertical pitch --dy (fit() overrides these with px) */
+ --g:.3cqw;--cs:calc((100cqw - 14*var(--g))/15);--dx:calc(var(--cs) + var(--g));--dy:calc((90.9cqw - var(--cs))/14)}
 #sheet.diamond tbody,#sheet.diamond tr{display:contents}
 #sheet.diamond th{display:none}
-#sheet.diamond td{display:block;position:absolute;width:12.2%;height:6.15%;left:var(--x);top:var(--y);border:1px solid #ffffff38;border-radius:1.5cqw}
-#sheet.diamond input{height:100%;font-size:2.2cqw;padding:0}
-#sheet.diamond .cl{flex-direction:row;gap:.4cqw}
-#sheet.diamond .cl img{height:94%;width:auto;aspect-ratio:88/93}
-#sheet.diamond .tx{flex-direction:column;align-items:center;gap:0}
-#sheet.diamond .cl{gap:.9cqw}#sheet.diamond .cl b{font-size:2cqw}#sheet.diamond .cl i{font-size:max(1.2cqw,9px)}
-@container (max-width:560px){#sheet.diamond .cl i{display:none}#sheet.diamond .cl b{font-size:2.8cqw}}
-@media(max-width:600px){#sheet.diamond input{padding:0;font-size:3cqw}}
+#sheet.diamond td{display:block;position:absolute;width:var(--cs);height:var(--cs);left:calc(var(--i)*var(--dx));top:calc(var(--j)*var(--dy));border:1px solid #ffffff38;border-radius:calc(var(--cs)*.16)}
+#sheet.diamond input{height:100%;font-size:calc(var(--cs)*.4);padding:0}
+#sheet.diamond .cl{flex-direction:column;gap:0}
+#sheet.diamond .cl img{height:calc(var(--cs)*.7);width:auto;aspect-ratio:88/93}
+#sheet.diamond .tx{flex-direction:row;align-items:baseline;gap:.3em}
+#sheet.diamond .cl b{font-size:max(calc(var(--cs)*.21),8px)}#sheet.diamond .cl i{font-size:max(calc(var(--cs)*.15),8.5px)}
+@container (max-width:819px){#sheet.diamond .cl i{display:none}}
+@container (max-width:450px){#sheet.diamond .cl b{display:none}#sheet.diamond .cl img{height:calc(var(--cs)*.84)}}
 .overlay{position:fixed;inset:0;z-index:50;background:#06191ad9;display:flex;align-items:center;justify-content:center;padding:16px}
 .overlay[hidden]{display:none}
 .guideBox{background:#fff;color:#173a39;border-radius:20px;max-width:calc(440px*var(--s));width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:20px 22px;box-shadow:0 20px 60px #0008}
@@ -195,13 +197,14 @@ function switchView(showSheet){
 // Desktop: size the board so the whole panel fits in the window (no scrolling to see all 64 cells).
 function fit(){
  const sh=$('sheet'),sea=sh.closest('.sea');
- sh.style.width=sh.style.height=sh.style.aspectRatio='';sh.style.removeProperty('--rowh');
+ sh.style.width=sh.style.height=sh.style.aspectRatio='';['--rowh','--cs','--dx','--dy'].forEach(v=>sh.style.removeProperty(v));
  if(innerWidth<=1000)return;
  const cs=getComputedStyle(sea),aw=sea.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
  const ah=innerHeight-document.querySelector('header').offsetHeight-12-(sea.offsetHeight-sh.offsetHeight);
  if(sh.classList.contains('diamond')){
-  const h=Math.floor(Math.max(380,Math.min(ah,aw/1.08))),w=Math.floor(Math.min(aw,h*1.35));
-  sh.style.width=w+'px';sh.style.height=h+'px';sh.style.aspectRatio='auto'
+  const g=3,side=Math.floor(Math.max(24,Math.min((aw-14*g)/15,(ah-7*g)/8))),w=15*side+14*g,h=Math.round(Math.max(8*side+7*g,Math.min(ah,w)));
+  sh.style.width=w+'px';sh.style.height=h+'px';sh.style.aspectRatio='auto';
+  sh.style.setProperty('--cs',side+'px');sh.style.setProperty('--dx',(side+g)+'px');sh.style.setProperty('--dy',((h-side)/14)+'px')
  }else sh.style.setProperty('--rowh',Math.round(Math.max(40,Math.min(96,(ah-76)/8)))+'px')
 }
 addEventListener('resize',fit);document.fonts?.ready.then(fit);
@@ -223,8 +226,7 @@ for(let row=-1;row<8;row++){
    tr.append(th);continue
   }
   const td=tr.insertCell(), k=row*8+col, input=document.createElement('input');
-  td.style.setProperty('--x',(43.9+(col-row)*6.25)+'%');
-  td.style.setProperty('--y',(.32+(row+col)*6.65)+'%');
+  td.style.setProperty('--i',col-row+7);td.style.setProperty('--j',row+col);
   input.autocomplete='off';input.spellcheck=false;input.setAttribute('aria-label',coord(k)+' 석상');input.setAttribute('autocapitalize','characters');
   inputs.push(input);td.append(input);
   input.onfocus=()=>{if(brush===null){focusCell=k;render()}input.select()};
