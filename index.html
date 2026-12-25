@@ -13,8 +13,12 @@
 #sheet tr:nth-child(5) td{border-bottom:3px solid #8fb7ae}
 #sheet input{font:700 20px/1 sans-serif;color:inherit;display:block;text-align:center;border:none;width:100%;height:clamp(38px,4.8vw,63px);padding:0;background:none;outline:0;caret-color:transparent;cursor:pointer}
 #sheet input::selection{background:transparent}
-#sheet td:has(span) input{padding-bottom:16px}
-#sheet td span{position:absolute;bottom:3px;left:0;width:100%;pointer-events:none;font-size:11px;font-weight:bold}
+#sheet td:has(.cl) input{color:transparent}
+#sheet td:has(.cl) input::placeholder{color:transparent}
+.cl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;pointer-events:none;line-height:1.1}
+.cl img{width:clamp(20px,2.4vw,30px);height:clamp(20px,2.4vw,30px);flex:none}
+.tx{display:flex;align-items:baseline;gap:3px;white-space:nowrap}
+.cl b{font-size:13px}.cl i{font-style:normal;font-size:10px;font-weight:bold}
 #sheet td.set{background:#c2e3d7;color:#123f3a}
 #sheet td.target{background:#ffce70;color:#382b14}
 #sheet td.certain{background:#438574}
@@ -22,15 +26,18 @@
 #sheet td:focus-within,#sheet td.selected{outline:2px solid #fff;outline-offset:1px;box-shadow:inset 0 0 0 2px #174843}
 #sheet td:hover{border-color:white}
 #entryInfo{position:relative;color:#d2ece2;font-size:13px}
-@media(max-width:600px){#sheet{border-spacing:2px}#sheet td span{display:none}#sheet td:has(span) input{padding:0}#sheet input{font-size:17px}#sheet th{font-size:11px}}
+@media(max-width:600px){#sheet{border-spacing:2px}#sheet input{font-size:17px}#sheet th{font-size:11px}.cl i{display:none}.cl b{font-size:11px}}
 #sheet.diamond{display:block;aspect-ratio:1.16;margin:12px 0;container-type:inline-size}
 #sheet.diamond tbody,#sheet.diamond tr{display:contents}
 #sheet.diamond th{display:none}
-#sheet.diamond td{display:block;position:absolute;width:11.65%;height:6.15%;left:var(--x);top:var(--y);border:1px solid #ffffff38;border-radius:1.5cqw}
+#sheet.diamond td{display:block;position:absolute;width:12%;height:6.15%;left:var(--x);top:var(--y);border:1px solid #ffffff38;border-radius:1.5cqw}
 #sheet.diamond input{height:100%;font-size:2.2cqw;padding:0}
-#sheet.diamond td:has(span) input{padding-right:7cqw}
-#sheet.diamond td span{left:3.5cqw;width:7.8cqw;top:50%;bottom:auto;transform:translateY(-50%);font-size:1.55cqw}
-@media(max-width:600px){#sheet.diamond td:has(span) input,#sheet.diamond input{padding:0;font-size:3cqw}}
+#sheet.diamond .cl{flex-direction:row;gap:.6cqw}
+#sheet.diamond .cl img{width:4.3cqw;height:4.3cqw}
+#sheet.diamond .tx{flex-direction:column;align-items:center;gap:0}
+#sheet.diamond .cl b{font-size:1.9cqw}#sheet.diamond .cl i{font-size:1.45cqw}
+@container (max-width:600px){#sheet.diamond .cl i{display:none}#sheet.diamond .cl b{font-size:2.6cqw}}
+@media(max-width:600px){#sheet.diamond input{padding:0;font-size:3cqw}}
 .overlay{position:fixed;inset:0;z-index:50;background:#06191ad9;display:flex;align-items:center;justify-content:center;padding:16px}
 .overlay[hidden]{display:none}
 .guideBox{background:#fff;color:#173a39;border-radius:20px;max-width:440px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:20px 22px;box-shadow:0 20px 60px #0008}
@@ -65,6 +72,8 @@
 .call{display:flex;align-items:center;gap:12px}.call .pic{width:60px;height:60px;flex:none}.call small{display:block;color:#7a6a45}
 .tools button{line-height:1.25}.tools .pic{display:block;width:46px;height:46px;margin:0 auto 3px}
 .plain .pic{width:26px;height:26px;vertical-align:middle;margin-right:6px}
+.sel{display:flex;align-items:center;gap:10px;margin:2px 0 8px}.sel .pic{width:44px;height:44px;flex:none}.sel strong,.sel small{display:block}
+.pic.sm{width:20px;height:20px;vertical-align:middle;margin:0 3px 0 8px}
 </style>
 <header><strong><span class=logo>✦</span>비경의 진법 파훼</strong><div class=row><button id=demo>예시 배치</button><button id=help class=primary>사용법</button></div></header>
 <main class=grid><div><section class=sea><div class=row><div><small>로스트아크　/　8 × 8</small><h1>비경의 진법</h1></div><div class=row><button id=undo>↶ 취소</button><button id=clear>초기화</button></div></div>
@@ -187,7 +196,7 @@ for(let row=-1;row<8;row++){
    tr.append(th);continue
   }
   const td=tr.insertCell(), k=row*8+col, input=document.createElement('input');
-  td.style.setProperty('--x',(44.175+(col-row)*6.25)+'%');
+  td.style.setProperty('--x',(44+(col-row)*6.25)+'%');
   td.style.setProperty('--y',(.32+(row+col)*6.65)+'%');
   input.autocomplete='off';input.spellcheck=false;input.setAttribute('aria-label',coord(k)+' 석상');input.setAttribute('autocapitalize','characters');
   inputs.push(input);td.append(input);
@@ -227,11 +236,11 @@ function paintInput(k,actual,suggestion,style){
  if(input.value!==value)input.value=value;
  input.placeholder=suggestion==null?'·':letters[suggestion];
  const c=actual??suggestion;
- input.title=coord(k)+(c==null?'':(' · '+nameOf(c)));
- let label=cell.querySelector('span');
+ input.title=coord(k)+(c==null?'':(' · '+nameOf(c)+' · '+feats[c]));
+ let label=cell.querySelector('.cl');
  if(c==null){label?.remove();return}
- if(!label){label=document.createElement('span');cell.append(label)}
- label.textContent=names[c]
+ if(!label){label=document.createElement('div');label.className='cl';cell.append(label)}
+ if(label.dataset.c!==String(c)){label.dataset.c=c;label.innerHTML=pic(c)+'<span class=tx><b>'+letters[c]+'</b><i>'+names[c]+'</i></span>'}
 }
 function render(){
  let fixed=new Map(events.filter(x=>x[2]).map(([k,c])=>[k,c])),total=result?.total||0,all=[],by=[];
@@ -252,13 +261,16 @@ function render(){
  $('hint').textContent=brush===null?'칸에 직접 입력하거나 아래 석상을 선택해 채우세요.':(brush<0?'지우개':nameOf(brush))+' 선택 중 · 해당 칸을 누르세요.';
  $('select').replaceChildren();
  if(focusCell!==null){
-  let k=focusCell;$('select').textContent=coord(k)+' · '+(fixed.has(k)?nameOf(fixed.get(k)):'위에서 석상 선택')+' ';
+  let k=focusCell,cur=fixed.get(k);
+  const head=document.createElement('div');head.className='sel';
+  head.innerHTML=cur===undefined?'<div><strong>'+coord(k)+'</strong><small>아직 입력 전 · 위에서 석상을 고르세요</small></div>':pic(cur)+'<div><strong>'+coord(k)+' · '+nameOf(cur)+'</strong><small>'+feats[cur]+'</small></div>';
+  $('select').append(head);
   let b=document.createElement('button');b.textContent='이 칸 기록 삭제';b.onclick=()=>setCell(k,-1);$('select').append(b);
   if(!fixed.has(k)){
  let group=document.createElement('div');group.className='row';group.textContent='실패 기록';
  for(let c=0;c<8;c++){let x=document.createElement('button');x.textContent=letters[c];x.title=names[c];x.disabled=events.some(e=>e[0]===k&&e[1]===c);x.onclick=()=>update([...events,[k,c,false]]);group.append(x)}
  $('select').append(group)}
- let p=document.createElement('p');p.className='muted';p.textContent=by[k].map(o=>letters[o.c]+' '+(100*o.n/total).toFixed(1)+'%').join(' · ');$('select').append(p)
+ let p=document.createElement('p');p.className='muted';p.innerHTML=by[k].map(o=>pic(o.c,'sm')+letters[o.c]+' '+(100*o.n/total).toFixed(1)+'%').join('');$('select').append(p)
  }
  $('list').replaceChildren();$('rec').textContent=!result?'후보를 계산하고 있어요…':!total?'일치하는 공략 변형이 없습니다. 입력을 취소하거나 잘못된 칸의 기록을 지워 주세요.':!next?'64칸 입력 완료':'';
  if(next){
